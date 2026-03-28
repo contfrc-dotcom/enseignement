@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduSuivi – Cours de soutien à domicile</title>
+  <meta name="description" content="Tableau de bord pour enseignant particulier : heures par élève et revenus générés." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">📚</div>
+      <div class="brand-text">
+        <span class="brand-name">EduSuivi</span>
+        <span class="brand-sub">Soutien à domicile</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-view="dashboard">
+        <span class="nav-icon">🏠</span><span>Tableau de bord</span>
+      </a>
+      <a href="#" class="nav-item" data-view="students">
+        <span class="nav-icon">👧</span><span>Mes élèves</span>
+      </a>
+      <a href="#" class="nav-item" data-view="add-session">
+        <span class="nav-icon">➕</span><span>Ajouter une séance</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="teacher-card">
+        <div class="teacher-avatar">👩‍🏫</div>
+        <div>
+          <div class="teacher-name">Mon espace</div>
+          <div class="teacher-role">Tarif : 20 € / heure</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="page-title">Tableau de bord</h1>
+        <p class="page-subtitle" id="page-subtitle">Vue d'ensemble de votre activité</p>
+      </div>
+      <div class="topbar-right">
+        <div class="date-badge">📅 <span id="current-date"></span></div>
+      </div>
+    </header>
+
+    <div class="view-container">
+
+      <!-- ===== DASHBOARD ===== -->
+      <section class="view active" id="view-dashboard">
+
+        <!-- KPI -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-purple">
+            <div class="kpi-icon">👧</div>
+            <div class="kpi-body">
+              <div class="kpi-label">Élèves suivis</div>
+              <div class="kpi-value" id="kpi-students">0</div>
+            </div>
+            <div class="kpi-bg">👧</div>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-icon">📅</div>
+            <div class="kpi-body">
+              <div class="kpi-label">Séances ce mois</div>
+              <div class="kpi-value" id="kpi-sessions">0</div>
+            </div>
+            <div class="kpi-bg">📅</div>
+          </div>
+          <div class="kpi-card kpi-teal">
+            <div class="kpi-icon">⏱️</div>
+            <div class="kpi-body">
+              <div class="kpi-label">Heures ce mois</div>
+              <div class="kpi-value" id="kpi-hours">0h</div>
+            </div>
+            <div class="kpi-bg">⏱️</div>
+          </div>
+          <div class="kpi-card kpi-green">
+            <div class="kpi-icon">💰</div>
+            <div class="kpi-body">
+              <div class="kpi-label">Revenus ce mois</div>
+              <div class="kpi-value" id="kpi-revenue">0 €</div>
+            </div>
+            <div class="kpi-bg">💰</div>
+          </div>
+        </div>
+
+        <!-- Charts row -->
+        <div class="dashboard-grid">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2 class="card-title">⏱️ Heures par élève</h2>
+              <select class="filter-select" id="chart-period" onchange="renderDashboard()">
+                <option value="month" selected>Ce mois</option>
+                <option value="year">Cette année</option>
+                <option value="all">Tout</option>
+              </select>
+            </div>
+            <div class="chart-wrapper" id="hours-chart">
+              <div class="empty-chart">Aucune donnée</div>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2 class="card-title">💰 Revenus par élève</h2>
+              <select class="filter-select" id="revenue-period" onchange="renderDashboard()">
+                <option value="month" selected>Ce mois</option>
+                <option value="year">Cette année</option>
+                <option value="all">Tout</option>
+              </select>
+            </div>
+            <div class="chart-wrapper" id="revenue-chart">
+              <div class="empty-chart">Aucune donnée</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent sessions -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🕐 Dernières séances</h2>
+            <button class="btn btn-sm btn-primary" onclick="showView('add-session')">➕ Ajouter</button>
+          </div>
+          <div id="recent-sessions-list">
+            <div class="empty-state">
+              <div class="empty-icon">📋</div>
+              <p>Aucune séance. <a href="#" onclick="showView('add-session')">Commencer</a></p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===== STUDENTS ===== -->
+      <section class="view" id="view-students">
+        <div class="view-actions">
+          <button class="btn btn-primary" onclick="openStudentModal()">➕ Nouvel élève</button>
+        </div>
+        <div class="students-grid" id="students-grid">
+          <div class="empty-state full-width">
+            <div class="empty-icon">👧</div>
+            <p>Aucun élève. Cliquez sur "Nouvel élève" pour commencer.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ADD SESSION ===== -->
+      <section class="view" id="view-add-session">
+        <div class="form-container">
+          <div class="card form-card">
+            <div class="card-header">
+              <h2 class="card-title">📝 Enregistrer une séance</h2>
+            </div>
+            <form id="session-form" onsubmit="addSession(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="s-student">Élève *</label>
+                  <select id="s-student" required>
+                    <option value="">— Choisir un élève —</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="s-date">Date *</label>
+                  <input type="date" id="s-date" required />
+                </div>
+                <div class="form-group">
+                  <label for="s-subject">Matière *</label>
+                  <input type="text" id="s-subject" placeholder="Ex : Mathématiques" required />
+                </div>
+                <div class="form-group">
+                  <label for="s-duration">Durée (minutes) *</label>
+                  <select id="s-duration" required>
+                    <option value="">— Durée —</option>
+                    <option value="30">30 min — 10 €</option>
+                    <option value="45">45 min — 15 €</option>
+                    <option value="60" selected>1h — 20 €</option>
+                    <option value="90">1h30 — 30 €</option>
+                    <option value="120">2h — 40 €</option>
+                  </select>
+                </div>
+                <div class="form-group full-width">
+                  <label for="s-notes">Remarques (optionnel)</label>
+                  <textarea id="s-notes" rows="3" placeholder="Ce qui a été vu, devoirs, points à améliorer..."></textarea>
+                </div>
+              </div>
+              <!-- Price preview -->
+              <div class="price-preview" id="price-preview" style="display:none;">
+                <span class="price-label">💰 Montant de cette séance :</span>
+                <span class="price-amount" id="preview-amount">0 €</span>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">✅ Enregistrer</button>
+                <button type="button" class="btn btn-ghost" onclick="showView('dashboard')">Annuler</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL : Ajouter / Modifier élève -->
+  <div class="modal-overlay" id="modal-student" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Ajouter un élève</h3>
+        <button class="modal-close" onclick="closeStudentModal()">✕</button>
+      </div>
+      <form id="student-form" onsubmit="saveStudent(event)">
+        <input type="hidden" id="st-id" />
+        <div class="form-group">
+          <label for="st-name">Prénom et nom *</label>
+          <input type="text" id="st-name" placeholder="Ex : Emma Martin" required />
+        </div>
+        <div class="form-group">
+          <label for="st-age">Âge *</label>
+          <select id="st-age" required>
+            <option value="">— Âge —</option>
+            <option value="6">6 ans (CP)</option>
+            <option value="7">7 ans (CE1)</option>
+            <option value="8">8 ans (CE2)</option>
+            <option value="9">9 ans (CM1)</option>
+            <option value="10">10 ans (CM2)</option>
+            <option value="11">11 ans (6ème)</option>
+            <option value="12">12 ans (5ème)</option>
+            <option value="13">13 ans (4ème)</option>
+            <option value="14">14 ans (3ème)</option>
+            <option value="15">15 ans (3ème/2nde)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="st-subject">Matière principale</label>
+          <input type="text" id="st-subject" placeholder="Ex : Maths, Français..." />
+        </div>
+        <div class="form-group">
+          <label for="st-parent">Contact parent</label>
+          <input type="text" id="st-parent" placeholder="Téléphone ou email" />
+        </div>
+        <div class="form-group">
+          <label for="st-color">Couleur</label>
+          <div class="color-picker-row" id="color-picker-row"></div>
+          <input type="hidden" id="st-color" value="#6c63ff" />
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">✅ Enregistrer</button>
+          <button type="button" class="btn btn-ghost" onclick="closeStudentModal()">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
